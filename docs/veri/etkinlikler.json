@@ -1,0 +1,46 @@
+[
+  {
+    "id": "donem-tanisma",
+    "baslik": "Dönem tanışma buluşması",
+    "tarih": "2026-10-15",
+    "saat": "17:00",
+    "bitis_saat": "18:30",
+    "yer": "Öğrenci Merkezi",
+    "aciklama": "Kulüp üyeleriyle tanıştık ve dönem için proje fikirleri topladık.",
+    "kayit_url": null,
+    "etiketler": ["Buluşma"]
+  },
+  {
+    "id": "ilk-model",
+    "baslik": "İlk makine öğrenmesi modelin",
+    "tarih": "2026-12-10",
+    "saat": "16:00",
+    "bitis_saat": "18:00",
+    "yer": "Bilgisayar Laboratuvarı",
+    "aciklama": "Bir örnek veri kümesiyle basit bir sınıflandırma modeli kuracağız. Dizüstü bilgisayarınızı getirin.",
+    "kayit_url": null,
+    "etiketler": ["Atölye", "Başlangıç"]
+  },
+  {
+    "id": "okuma-grubu",
+    "baslik": "Yapay zekâ okuma grubu",
+    "tarih": "2026-12-17",
+    "saat": "17:30",
+    "bitis_saat": "18:30",
+    "yer": "Kütüphane, Grup Çalışma Odası",
+    "aciklama": "Bir araştırma makalesini birlikte okuyup bulgularını tartışacağız.",
+    "kayit_url": null,
+    "etiketler": ["Okuma grubu"]
+  },
+  {
+    "id": "proje-gunu",
+    "baslik": "Öğrenci proje günü",
+    "tarih": "2027-01-09",
+    "saat": null,
+    "bitis_saat": null,
+    "yer": "Öğrenci Merkezi",
+    "aciklama": "Öğrenci ekiplerinin çalışmalarını tanıttığı gün boyu süren açık sergi.",
+    "kayit_url": null,
+    "etiketler": ["Proje", "Sergi"]
+  }
+]

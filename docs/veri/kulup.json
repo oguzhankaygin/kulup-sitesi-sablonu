@@ -1,0 +1,15 @@
+{
+  "ad": "Örnek Üniversitesi Yapay Zekâ Kulübü",
+  "kisa_ad": "Yapay Zekâ Kulübü",
+  "slogan": "Birlikte öğreniyor, yapay zekâyla üretiyoruz.",
+  "universite": "Örnek Üniversitesi",
+  "aciklama": "Yapay zekâyı merak eden öğrenciler için bir öğrenme topluluğuyuz. Atölyeler, okuma grupları ve öğrenci projeleri düzenliyoruz. Bölümünüz veya deneyim düzeyiniz ne olursa olsun etkinliklerimize katılabilirsiniz.",
+  "renk": "#4f46e5",
+  "eposta": "yapayzeka@example.org",
+  "sosyal": [],
+  "uye_formu_url": null,
+  "yonetim_kurulu": [
+    { "ad": "Başkan", "gorev": "Kulüp koordinasyonu" },
+    { "ad": "Etkinlik Sorumlusu", "gorev": "Atölyeler ve buluşmalar" }
+  ]
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4f46e5">
+  <title>Öğrenci kulübü</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./ikon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./ikon-192.png">
+  <link rel="stylesheet" href="./stil.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-sayfa="site">
+  <a class="atla" href="#icerik">İçeriğe geç</a>
+  <header class="ust">
+    <div class="cerceve ust-icerik">
+      <a class="marka" href="./"><img src="./ikon.svg" width="32" height="32" alt=""><span id="marka">Öğrenci kulübü</span></a>
+      <nav aria-label="Ana menü">
+        <a href="#etkinlikler">Etkinlikler</a>
+        <a href="#duyurular">Duyurular</a>
+        <a href="#hakkimizda">Hakkımızda</a>
+        <a href="#iletisim">İletişim</a>
+      </nav>
+    </div>
+  </header>
+  <main id="icerik" class="cerceve">
+    <div id="dosya-durumu" class="durum" role="status">İçerik yükleniyor…</div>
+    <section class="hero" aria-labelledby="kulup-adi">
+      <div class="hero-metin">
+        <p class="ust-etiket" id="universite"></p>
+        <h1 id="kulup-adi">Öğrenci kulübü</h1>
+        <p class="slogan" id="slogan"></p>
+        <div class="eylemler" id="hero-eylemler">
+          <a class="dugme" href="#etkinlikler">Etkinlikleri gör</a>
+        </div>
+      </div>
+      <div class="hero-desen" aria-hidden="true"><span></span><span></span><span></span></div>
+    </section>
+    <section id="etkinlikler" class="bolum" aria-labelledby="etkinlik-basligi">
+      <div class="bolum-ust">
+        <h2 id="etkinlik-basligi">Yaklaşan etkinlikler</h2>
+        <button type="button" class="ikincil" id="takvim-indir" disabled>takvim.ics indir</button>
+      </div>
+      <div id="yaklasan" class="kartlar"></div>
+      <details id="gecmis-kutusu" hidden>
+        <summary>Geçmiş etkinlikler</summary>
+        <div id="gecmis" class="kartlar"></div>
+      </details>
+    </section>
+    <section id="duyurular" class="bolum" aria-labelledby="duyuru-basligi">
+      <h2 id="duyuru-basligi">Duyurular</h2>
+      <div class="duyuru-icerik" id="duyuru-icerik"></div>
+    </section>
+    <section id="hakkimizda" class="bolum" aria-labelledby="hakkimizda-basligi">
+      <h2 id="hakkimizda-basligi">Hakkımızda</h2>
+      <p id="aciklama"></p>
+      <div id="yonetim"></div>
+    </section>
+    <section id="iletisim" class="bolum" aria-labelledby="iletisim-basligi">
+      <h2 id="iletisim-basligi">İletişim</h2>
+      <ul id="baglantilar" class="baglantilar"></ul>
+    </section>
+  </main>
+  <footer class="alt">
+    <div class="cerceve">
+      <p>Sayfa bir kez açıldıktan sonra çevrimdışı da çalışır.</p>
+      <div class="alt-baglantilar">
+        <a href="https://github.com/oguzhankaygin/kulup-sitesi-sablonu">Bu site kulup-sitesi-sablonu ile yapıldı</a>
+        <a href="https://oguzhankaygin.github.io/ogrenci-proje-baslangic/#araclar">Diğer ücretsiz öğrenci araçları</a>
+        <a href="./kontrol.html">Veri kontrolü</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

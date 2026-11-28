@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4f46e5">
+  <title>Veri kontrolü · Öğrenci kulübü</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./ikon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./stil.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-sayfa="kontrol">
+  <a class="atla" href="#icerik">İçeriğe geç</a>
+  <header class="ust">
+    <div class="cerceve ust-icerik">
+      <a class="marka" href="./"><img src="./ikon.svg" width="32" height="32" alt=""><span>Kulüp sitesi</span></a>
+      <nav aria-label="Kontrol menüsü"><a href="#dosyalar">Veri dosyaları</a><a href="#icerik-araci">İçerik hazırla</a></nav>
+    </div>
+  </header>
+  <main id="icerik" class="cerceve kontrol">
+    <h1>Veri kontrolü</h1>
+    <section class="bolum" id="dosyalar" aria-labelledby="dosya-basligi">
+      <div class="bolum-ust">
+        <h2 id="dosya-basligi">Yayımlanan veri dosyaları</h2>
+        <button type="button" class="ikincil" id="yenile">Dosyaları yeniden yükle</button>
+      </div>
+      <div id="dosya-durumu" class="durum" role="status">Dosyalar kontrol ediliyor…</div>
+      <details open><summary>Önizleme</summary><div id="onizleme"></div></details>
+    </section>
+    <section class="bolum" id="icerik-araci" aria-labelledby="arac-basligi">
+      <h2 id="arac-basligi">Claude ile içerik hazırla</h2>
+      <p id="gizlilik">Notlarınız ve yanıtınız bu tarayıcıda kalır. Claude’a yapıştırdığınız notlar Claude’a gönderilir. Kalıcı kayıt yalnızca aşağıdaki kutuyu işaretlediğinizde yapılır.</p>
+      <label class="onay"><input type="checkbox" id="hatirla" aria-describedby="gizlilik"> Notlarımı ve yanıtımı bu tarayıcıda sakla</label>
+      <button type="button" class="ikincil" id="verileri-sil">Verilerimi sil</button>
+      <div id="gizlilik-durumu" role="status"></div>
+      <label for="notlar">Etkinlik notları</label>
+      <textarea id="notlar" rows="6" maxlength="100000" placeholder="Örnek: 10 Aralık 2026, 16:00, Bilgisayar Laboratuvarı…"></textarea>
+      <div class="eylemler">
+        <button type="button" class="ikincil" id="tarih-kontrol">Notlardaki tarihleri bul</button>
+        <button type="button" id="claude-ac">Claude'da aç</button>
+      </div>
+      <div id="istem-durumu" role="status"></div>
+      <div id="istem-kutusu" hidden>
+        <label for="istem">Claude istemi</label>
+        <textarea id="istem" rows="8" readonly></textarea>
+      </div>
+      <label for="yanit">Claude’un yanıtını yapıştır veya kendi etkinlik JSON’unu gir</label>
+      <textarea id="yanit" rows="7" maxlength="100000"></textarea>
+      <div class="eylemler">
+        <button type="button" id="yanit-kontrol">Claude yanıtını doğrula</button>
+        <button type="button" class="ikincil" id="json-kontrol">Kendi JSON’umu doğrula</button>
+      </div>
+      <div id="yanit-durumu" class="durum" role="status"></div>
+      <div id="cikti-kutusu" hidden>
+        <label for="cikti">etkinlikler.json’a eklenecek JSON</label>
+        <p>Mevcut dosyada etkinlik varsa çıktının dış köşeli parantezlerini almadan yeni nesneleri dosyanın son köşeli parantezinden önce ekleyin. Nesneleri virgülle ayırın. Dosya boş bir diziyse çıktıyla değiştirebilirsiniz.</p>
+        <textarea id="cikti" rows="10" readonly></textarea>
+        <button type="button" id="cikti-kopyala">JSON’u kopyala</button>
+        <div id="kopya-durumu" role="status"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="alt">
+    <div class="cerceve">
+      <p>Sayfa bir kez açıldıktan sonra çevrimdışı da çalışır.</p>
+      <div class="alt-baglantilar">
+        <a href="https://github.com/oguzhankaygin/kulup-sitesi-sablonu">Bu site kulup-sitesi-sablonu ile yapıldı</a>
+        <a href="https://oguzhankaygin.github.io/ogrenci-proje-baslangic/#araclar">Diğer ücretsiz öğrenci araçları</a>
+        <a href="./">Kulüp sitesine dön</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
