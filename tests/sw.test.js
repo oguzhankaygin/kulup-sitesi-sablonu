@@ -44,10 +44,10 @@ function calistir() {
     },
     caches: {
       async open(ad) {
-        assert.equal(ad, 'kulup-sitesi-sablonu-v1');
+        assert.equal(ad, 'kulup-sitesi-sablonu-v2');
         return depo;
       },
-      async keys() { return ['kulup-sitesi-sablonu-v0', 'kulup-sitesi-sablonu-v1', 'baska-v0']; },
+      async keys() { return ['kulup-sitesi-sablonu-v0', 'kulup-sitesi-sablonu-v1', 'kulup-sitesi-sablonu-v2', 'baska-v0']; },
       async delete(ad) { silinen.push(ad); },
     },
     async fetch(istek, secenek) {
@@ -111,6 +111,6 @@ test('Service worker ağdan günceller, ağ hatasında sorgusuz önbelleğe dön
   assert.equal(await sw.olay('fetch', new Request('https://baska.example/')), undefined);
   assert.equal(await sw.olay('fetch', new Request(adres, { method: 'POST' })), undefined);
   await sw.olay('activate');
-  assert.deepEqual(sw.silinen, ['kulup-sitesi-sablonu-v0']);
+  assert.deepEqual(sw.silinen, ['kulup-sitesi-sablonu-v0', 'kulup-sitesi-sablonu-v1']);
   assert.equal(sw.devraldi(), true);
 });

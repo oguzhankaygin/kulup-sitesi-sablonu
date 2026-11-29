@@ -1,5 +1,5 @@
 const ONEK = 'kulup-sitesi-sablonu-';
-const ONBELLEK = ONEK + 'v1';
+const ONBELLEK = ONEK + 'v2';
 const DOSYALAR = [
   './',
   './index.html',

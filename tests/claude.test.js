@@ -33,6 +33,9 @@ test('Claude yanıtı çevre metni, kod çitini ve dizgilerdeki parantezleri tol
   for (const yanit of [dizi, 'Sonuç: ' + dizi + '\nBitti.', 'Çıktı ( [ taslak):\n```json\n' + dizi + '\n```\nBitti.']) {
     assert.deepEqual(claudeYanitiDogrula(yanit, kaynak), { veri: [beklenen], atilan: 0, hatalar: [] });
   }
+  for (const onsoz of ['Not: [taslak gibi.\n', 'Örnek {kulüp ve [ etkinlik\n', '['.repeat(5), '[1, 2] ']) {
+    assert.deepEqual(claudeYanitiDogrula(onsoz + dizi, kaynak), { veri: [beklenen], atilan: 0, hatalar: [] }, onsoz);
+  }
   assert.deepEqual(claudeYanitiDogrula('[]', kaynak), { veri: [], atilan: 0, hatalar: [] });
 });
 

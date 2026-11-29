@@ -54,34 +54,37 @@ function kokJson(metin) {
       continue;
     }
   }
-  let baslangic = -1;
-  let dizgi = false;
-  let kacis = false;
-  const kapanislar = [];
-  for (let i = 0; i < metin.length; i++) {
-    const karakter = metin[i];
-    if (dizgi) {
-      if (kacis) kacis = false;
-      else if (karakter === '\\') kacis = true;
-      else if (karakter === '"') dizgi = false;
-      continue;
-    }
-    if (karakter === '[' || karakter === '{') {
-      if (!kapanislar.length) baslangic = i;
-      kapanislar.push(karakter === '[' ? ']' : '}');
-    } else if (kapanislar.length && karakter === '"') {
-      dizgi = true;
-    } else if (kapanislar.length && (karakter === ']' || karakter === '}')) {
-      if (kapanislar.pop() !== karakter) kapanislar.length = 0;
-      else if (!kapanislar.length && metin[baslangic] === '[') {
-        try {
-          return JSON.parse(metin.slice(baslangic, i + 1));
-        } catch {
-          continue;
+  // Her "[" konumundan dengeli bir aday dene (en fazla 200): düz yazıdaki eşi olmayan bir
+  // parantez sonraki geçerli diziyi yutmasın. Öğeleri nesne olan dizi tercih edilir.
+  let ilk;
+  let denenen = 0;
+  for (let bas = metin.indexOf('['); bas >= 0 && denenen < 200; bas = metin.indexOf('[', bas + 1)) {
+    denenen++;
+    const kapanislar = [];
+    let dizgi = false;
+    let kacis = false;
+    for (let i = bas; i < metin.length; i++) {
+      const karakter = metin[i];
+      if (dizgi) {
+        if (kacis) kacis = false;
+        else if (karakter === '\\') kacis = true;
+        else if (karakter === '"') dizgi = false;
+      } else if (karakter === '"') dizgi = true;
+      else if (karakter === '[' || karakter === '{') kapanislar.push(karakter === '[' ? ']' : '}');
+      else if (karakter === ']' || karakter === '}') {
+        if (kapanislar.pop() !== karakter) break;
+        if (!kapanislar.length) {
+          try {
+            const deger = JSON.parse(metin.slice(bas, i + 1));
+            if (deger.every(oge => oge !== null && typeof oge === 'object' && !Array.isArray(oge))) return deger;
+            ilk ??= deger;
+          } catch { /* Sonraki konumu dene. */ }
+          break;
         }
       }
     }
   }
+  if (ilk !== undefined) return ilk;
   throw new Error('Yanıtta geçerli bir JSON dizisi bulunamadı.');
 }
 
