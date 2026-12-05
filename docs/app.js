@@ -1,8 +1,11 @@
-import { kulupDogrula, etkinlikleriDogrula, jsonOku } from './lib/dogrula.js';
+import { kulupDogrula, etkinlikleriDogrula, gorevDurumlari, gorevleriDogrula, jsonOku } from './lib/dogrula.js';
 import { markdownAyristir } from './lib/markdown.js';
 import { kontrastiDuzelt } from './lib/renk.js';
 import { istanbulBugun, etkinlikleriAyir, takvimOlustur } from './lib/takvim.js';
 import { claudeIstemi, claudeYanitiDogrula, kaynakTarihleri, metinSiniri } from './lib/claude.js';
+
+import { duyuruIstemi, duyuruTaslaklari, duyuruYanitiDogrula, gunYaz, hatirlatmaOnerileri, taslakSinirlari } from './lib/duyuru-taslak.js';
+import { gorevGecikti, gorevleriOner, gorevOzeti, gorevTakvimi, kisiselVeriVar } from './lib/gorevler.js';
 
 const bul = id => document.getElementById(id);
 const siteKimligi = new URL('./', location.href).href;
@@ -31,9 +34,10 @@ function durum(alan, metin, hatalar = []) {
   }
 }
 
-async function dosyaOku(ad, varsayilan, oku) {
+async function dosyaOku(ad, varsayilan, oku, istegeBagli = false) {
   try {
     const yanit = await fetch('./veri/' + ad, { cache: 'no-store' });
+    if (istegeBagli && yanit.status === 404) return { veri: varsayilan, hatalar: [] };
     if (!yanit.ok) return { veri: varsayilan, hatalar: [`${ad}: Dosya yüklenemedi (HTTP ${yanit.status}).`] };
     return oku(await yanit.text());
   } catch (hata) {
@@ -92,7 +96,11 @@ function markdownGoster(bloklar, alan) {
 }
 
 function takvimIndir(etkinlikler, ad) {
-  const url = URL.createObjectURL(new Blob([takvimOlustur(etkinlikler, siteKimligi)], { type: 'text/calendar;charset=utf-8' }));
+  indir(takvimOlustur(etkinlikler, siteKimligi), ad, 'text/calendar;charset=utf-8');
+}
+
+function indir(metin, ad, type) {
+  const url = URL.createObjectURL(new Blob([metin], { type }));
   const indirme = baglanti('', url);
   indirme.download = ad;
   indirme.click();
@@ -190,12 +198,270 @@ function onizlemeGoster({ kulup, etkinlikler, duyurular }) {
   alan.replaceChildren(bilgi, etkinlikBolumu, duyuruBolumu);
 }
 
+function etiketliAlan(id, ad, alan) {
+  const etiket = oge('label', ad);
+  etiket.htmlFor = id;
+  alan.id = id;
+  return [etiket, alan];
+}
+
+function dugme(ad, eylem) {
+  const alan = oge('button', ad, 'ikincil');
+  alan.type = 'button';
+  alan.addEventListener('click', eylem);
+  return alan;
+}
+
+async function kopyala(metin, alan, bilgi) {
+  try {
+    await navigator.clipboard.writeText(metin);
+    bilgi.textContent = 'Panoya kopyalandı.';
+  } catch {
+    alan.focus();
+    alan.select();
+    bilgi.textContent = 'Panoya erişilemedi. Seçili metni elle kopyalayın.';
+  }
+}
+
+function planlamayiBaslat(kaydet) {
+  const secim = bul('plan-etkinlik');
+  const panoDurumu = bul('pano-durumu');
+  const alanlar = {};
+  const taslaklar = new Map();
+  let etkinlikler = new Map();
+  let yayinlanan = new Map();
+  let pano = new Map();
+  let etkinlik;
+  let oncekiEtkinlik;
+  const gorevler = () => pano.get(etkinlik.id) ?? yayinlanan.get(etkinlik.id) ?? [];
+  const panoYaz = liste => {
+    pano.set(etkinlik.id, liste);
+    bul('gorev-ozeti-kutusu').hidden = true;
+    panoDurumu.textContent = '';
+    kaydet();
+  };
+
+  for (const [anahtar, ad, satir] of [
+    ['instagram', 'Instagram', 6], ['whatsapp', 'WhatsApp', 5],
+    ['eposta_konu', 'E-posta konusu', 2], ['eposta_govde', 'E-posta gövdesi', 6],
+  ]) {
+    const alan = oge('textarea');
+    alan.rows = satir;
+    alan.maxLength = taslakSinirlari[anahtar];
+    const grup = oge('div');
+    grup.append(...etiketliAlan('taslak-' + anahtar, ad, alan));
+    if (anahtar !== 'eposta_konu') {
+      grup.append(dugme(anahtar === 'eposta_govde' ? 'E-postayı kopyala' : ad + ' metnini kopyala', () => {
+        if (anahtar === 'eposta_govde') {
+          const kutu = bul('eposta-kopya-kutusu');
+          const cikti = bul('eposta-kopya');
+          cikti.value = 'Konu: ' + alanlar.eposta_konu.value + '\n\n' + alan.value;
+          kutu.hidden = false;
+          kopyala(cikti.value, cikti, bul('duyuru-kopya-durumu'));
+        } else kopyala(alan.value, alan, bul('duyuru-kopya-durumu'));
+      }));
+    }
+    alan.addEventListener('input', () => {
+      bul('eposta-kopya-kutusu').hidden = true;
+      bul('duyuru-kopya-durumu').textContent = '';
+      taslaklar.set(etkinlik.id, Object.fromEntries(Object.entries(alanlar).map(([ad, girdi]) => [ad, girdi.value])));
+    });
+    alanlar[anahtar] = alan;
+    bul('kanallar').append(grup);
+  }
+
+  function gorevSatiri(gorev, sira) {
+    const grup = oge('fieldset', undefined, 'gorev-satiri');
+    grup.append(oge('legend', `Görev ${sira + 1}`));
+    const alanlar = oge('div', undefined, 'gorev-alanlari');
+    const uyari = oge('p', '', 'hatalar');
+    const gecikme = oge('p', '', 'hatalar');
+    uyari.setAttribute('role', 'status');
+    gecikme.setAttribute('role', 'status');
+    const kontrol = () => {
+      gecikme.textContent = gorevGecikti(gorev, istanbulBugun()) ? 'Gecikmiş görev' : '';
+      uyari.textContent = [gorev.baslik, gorev.sorumlu].some(kisiselVeriVar) ?
+        'Telefon veya e-posta algılandı. Takma ad ya da rol kullanın.' : '';
+    };
+    for (const [alan, ad, tur, sinir] of [
+      ['baslik', 'Başlık', 'text', 120], ['sorumlu', 'Sorumlu', 'text', 80],
+      ['son_tarih', 'Son tarih', 'date'], ['durum', 'Durum', 'select'],
+    ]) {
+      const girdi = oge(tur === 'select' ? 'select' : 'input');
+      if (tur === 'select') {
+        for (const secenek of gorevDurumlari) girdi.append(oge('option', secenek));
+      } else {
+        girdi.type = tur;
+        if (sinir) girdi.maxLength = sinir;
+        girdi.autocomplete = 'off';
+      }
+      if (alan === 'sorumlu') girdi.setAttribute('aria-describedby', 'pano-gizlilik');
+      girdi.value = gorev[alan];
+      const kutu = oge('div');
+      kutu.append(...etiketliAlan(`gorev-${sira}-${alan}`, ad, girdi));
+      alanlar.append(kutu);
+      girdi.addEventListener('input', () => {
+        const liste = gorevler().map(satir => satir.id === gorev.id ? gorev : satir);
+        gorev[alan] = girdi.value;
+        kontrol();
+        panoYaz(liste);
+      });
+    }
+    kontrol();
+    const sil = dugme('Görevi sil', () => {
+      panoYaz(gorevler().filter(satir => satir.id !== gorev.id));
+      panoGoster();
+      (bul(`gorev-${sira}-baslik`) ?? bul('gorev-ekle')).focus();
+      panoDurumu.textContent = 'Görev silindi.';
+    });
+    sil.setAttribute('aria-label', `Görevi sil: Görev ${sira + 1}`);
+    grup.append(alanlar, gecikme, uyari, sil);
+    return grup;
+  }
+
+  function panoGoster() {
+    if (!etkinlik) return;
+    const liste = gorevler();
+    bul('gorev-listesi').replaceChildren(...liste.map((gorev, sira) => gorevSatiri({ ...gorev }, sira)));
+    bul('gorev-bos').hidden = Boolean(liste.length);
+    bul('gorev-takvim').disabled = bul('gorev-whatsapp').disabled = !liste.length;
+  }
+
+  function etkinlikGoster() {
+    etkinlik = etkinlikler.get(secim.value);
+    bul('taslak-alanlari').hidden = bul('pano-alanlari').hidden = !etkinlik;
+    bul('pano-bos').hidden = Boolean(etkinlik);
+    if (etkinlik !== oncekiEtkinlik) {
+      for (const id of ['duyuru-yanit', 'duyuru-istem', 'eposta-kopya']) bul(id).value = '';
+      for (const id of ['duyuru-istem-kutusu', 'eposta-kopya-kutusu', 'gorev-ozeti-kutusu']) bul(id).hidden = true;
+      for (const id of ['duyuru-istem-durumu', 'duyuru-yanit-durumu', 'duyuru-kopya-durumu', 'pano-durumu']) durum(bul(id), '');
+    }
+    oncekiEtkinlik = etkinlik;
+    if (!etkinlik) return;
+    const taslak = taslaklar.get(etkinlik.id) ?? duyuruTaslaklari(etkinlik);
+    for (const [ad, alan] of Object.entries(alanlar)) alan.value = taslak[ad];
+    bul('hatirlatma-tarihleri').replaceChildren(...hatirlatmaOnerileri(etkinlik).map(({ ad, tarih, saat }) =>
+      oge('li', `${ad} · ${gunYaz(tarih)} ${tarih.slice(0, 4)}${saat ? ', ' + saat.replace(':', '.') : ''}`)));
+    bul('pano-etkinlik').textContent = etkinlik.baslik;
+    panoGoster();
+  }
+
+  secim.addEventListener('change', etkinlikGoster);
+  bul('gorev-ekle').addEventListener('click', () => {
+    const liste = gorevler();
+    panoYaz([...liste, {
+      id: crypto.randomUUID(), etkinlik_id: etkinlik.id, baslik: '', sorumlu: '',
+      son_tarih: etkinlik.tarih, durum: 'yapılacak',
+    }]);
+    panoGoster();
+    bul(`gorev-${liste.length}-baslik`).focus();
+  });
+  bul('gorev-oner').addEventListener('click', () => {
+    const liste = gorevler();
+    const kimlikler = new Set(liste.map(g => g.id));
+    const oneriler = gorevleriOner(etkinlik).filter(g => !kimlikler.has(g.id));
+    if (oneriler.length) {
+      panoYaz([...liste, ...oneriler]);
+      panoGoster();
+    }
+    panoDurumu.textContent = oneriler.length ? `${oneriler.length} görev eklendi.` : 'Eklenebilecek yeni öneri yok.';
+  });
+
+  function disariAktar(tumPano, aktar) {
+    const liste = tumPano ? [...etkinlikler.keys()].flatMap(id => pano.get(id) ?? yayinlanan.get(id) ?? []) : gorevler();
+    const { veri, hatalar } = gorevleriDogrula(liste, etkinlikler.keys(), 'Görev panosu');
+    if (hatalar.length) durum(panoDurumu, 'Dışa aktarmadan önce görevleri düzeltin.', hatalar);
+    else {
+      durum(panoDurumu, '');
+      aktar(veri);
+    }
+  }
+
+  bul('gorev-takvim').addEventListener('click', () => disariAktar(false, liste => {
+    indir(gorevTakvimi(etkinlik, liste, siteKimligi), etkinlik.id + '-gorevler.ics', 'text/calendar;charset=utf-8');
+  }));
+  bul('gorev-json').addEventListener('click', () => disariAktar(true, liste => {
+    indir(JSON.stringify(liste, null, 2) + '\n', 'gorevler.json', 'application/json;charset=utf-8');
+  }));
+  bul('gorev-whatsapp').addEventListener('click', () => disariAktar(false, liste => {
+    const ozet = bul('gorev-ozeti');
+    ozet.value = gorevOzeti(etkinlik, liste);
+    bul('gorev-ozeti-kutusu').hidden = false;
+    kopyala(ozet.value, ozet, panoDurumu);
+  }));
+
+  bul('duyuru-claude-ac').addEventListener('click', () => {
+    const alan = bul('duyuru-istem');
+    alan.value = duyuruIstemi(etkinlik);
+    bul('duyuru-istem-kutusu').hidden = false;
+    istemiAc(alan, bul('duyuru-istem-durumu'));
+  });
+  bul('duyuru-dogrula').addEventListener('click', () => {
+    const sonuc = duyuruYanitiDogrula(bul('duyuru-yanit').value, etkinlik);
+    for (const [ad, deger] of Object.entries(sonuc.veri)) alanlar[ad].value = deger;
+    bul('eposta-kopya-kutusu').hidden = true;
+    taslaklar.set(etkinlik.id, Object.fromEntries(Object.entries(alanlar).map(([ad, alan]) => [ad, alan.value])));
+    durum(bul('duyuru-yanit-durumu'), `${4 - sonuc.atilan} alan uygulandı. ${sonuc.atilan} alan atıldı.`, sonuc.hatalar);
+  });
+
+  return {
+    yukle(liste, gorevListesi) {
+      etkinlikler = new Map(liste.map(e => [e.id, e]));
+      yayinlanan = new Map();
+      for (const gorev of gorevListesi) {
+        if (!yayinlanan.has(gorev.etkinlik_id)) yayinlanan.set(gorev.etkinlik_id, []);
+        yayinlanan.get(gorev.etkinlik_id).push(gorev);
+      }
+      const onceki = secim.value;
+      secim.replaceChildren(...(liste.length ? liste.map(e => {
+        const secenek = oge('option', `${e.baslik} · ${e.tarih}`);
+        secenek.value = e.id;
+        return secenek;
+      }) : [oge('option', 'Etkinlik bulunamadı')]));
+      secim.disabled = !liste.length;
+      if (etkinlikler.has(onceki)) secim.value = onceki;
+      etkinlikGoster();
+    },
+    kayit: () => [...pano],
+    geriYukle(kayit) {
+      if (!Array.isArray(kayit)) return;
+      pano = new Map(kayit.filter(satir => Array.isArray(satir) && typeof satir[0] === 'string' && Array.isArray(satir[1]))
+        .map(([id, liste]) => [id, liste.filter(g => g && g.etkinlik_id === id &&
+          ['id', 'baslik', 'sorumlu', 'son_tarih', 'durum'].every(alan => typeof g[alan] === 'string'))]));
+    },
+    temizle() {
+      pano.clear();
+      taslaklar.clear();
+      oncekiEtkinlik = undefined;
+      bul('gorev-ozeti').value = '';
+      etkinlikGoster();
+    },
+  };
+}
+
+async function istemiAc(istem, bilgi) {
+  const adres = 'https://claude.ai/new';
+  const bag = baglanti('Claude’u açın', adres);
+  bag.target = '_blank';
+  bag.rel = 'noopener';
+  try {
+    await navigator.clipboard.writeText(istem.value);
+    window.open(adres, '_blank', 'noopener');
+    bilgi.replaceChildren('İstem kopyalandı. Claude açılmadıysa ', bag, '.');
+  } catch {
+    istem.focus();
+    istem.select();
+    bilgi.replaceChildren('Panoya erişilemedi. Seçili istemi kopyalayıp ', bag, '.');
+  }
+}
+
 function kontroluBaslat() {
   const notlar = bul('notlar');
   const yanit = bul('yanit');
   const hatirla = bul('hatirla');
   const kayitAnahtari = siteKimligi + 'icerik-taslagi';
   let kimlikler = [];
+  const plan = planlamayiBaslat(kaydet);
   const dogrulamaDugmeleri = [bul('yanit-kontrol'), bul('json-kontrol')];
   function ciktiyiTemizle() {
     bul('cikti').value = '';
@@ -210,9 +476,12 @@ function kontroluBaslat() {
     durum(bul('dosya-durumu'), 'Dosyalar kontrol ediliyor…');
     const veriler = await dosyalariYukle();
     kimlikler = veriler.etkinlikler.map(e => e.id);
+    const gorevler = await dosyaOku('gorevler.json', [], metin => gorevleriDogrula(jsonOku(metin), kimlikler), true);
+    veriler.hatalar.push(...gorevler.hatalar);
+    plan.yukle(veriler.etkinlikler, gorevler.veri);
     ciktiyiTemizle();
     renkUygula(veriler.kulup.renk);
-    durum(bul('dosya-durumu'), veriler.hatalar.length ? 'Düzeltilmesi gereken alanlar var.' : 'Üç veri dosyası da okunabildi. JSON alanları geçerli.', veriler.hatalar);
+    durum(bul('dosya-durumu'), veriler.hatalar.length ? 'Düzeltilmesi gereken alanlar var.' : 'Veri dosyaları kontrol edildi. JSON alanları geçerli.', veriler.hatalar);
     onizlemeGoster(veriler);
     bul('yenile').disabled = false;
     for (const dugme of dogrulamaDugmeleri) dugme.disabled = false;
@@ -220,7 +489,7 @@ function kontroluBaslat() {
 
   function kaydet() {
     try {
-      if (hatirla.checked) localStorage.setItem(kayitAnahtari, JSON.stringify({ notlar: notlar.value, yanit: yanit.value }));
+      if (hatirla.checked) localStorage.setItem(kayitAnahtari, JSON.stringify({ notlar: notlar.value, yanit: yanit.value, pano: plan.kayit() }));
       else localStorage.removeItem(kayitAnahtari);
       bul('gizlilik-durumu').textContent = '';
     } catch {
@@ -234,6 +503,7 @@ function kontroluBaslat() {
       hatirla.checked = true;
       notlar.value = kayit.notlar;
       yanit.value = kayit.yanit;
+      plan.geriYukle(kayit.pano);
     }
   } catch {
     bul('gizlilik-durumu').textContent = 'Kayıtlı taslak okunamadı.';
@@ -248,12 +518,13 @@ function kontroluBaslat() {
   hatirla.addEventListener('change', kaydet);
   bul('verileri-sil').addEventListener('click', () => {
     hatirla.checked = false;
+    plan.temizle();
     for (const alan of [notlar, yanit, bul('istem')]) alan.value = '';
     bul('istem-kutusu').hidden = true;
     bul('istem-durumu').textContent = '';
     ciktiyiTemizle();
     kaydet();
-    if (!bul('gizlilik-durumu').textContent) bul('gizlilik-durumu').textContent = 'Taslak ve tarayıcıdaki kayıt silindi.';
+    if (!bul('gizlilik-durumu').textContent) bul('gizlilik-durumu').textContent = 'Taslaklar ve görev panosu düzenlemeleri silindi.';
   });
   bul('tarih-kontrol').addEventListener('click', () => {
     const tarihler = kaynakTarihleri(notlar.value);
@@ -268,15 +539,7 @@ function kontroluBaslat() {
     const istem = bul('istem');
     istem.value = claudeIstemi(notlar.value);
     bul('istem-kutusu').hidden = false;
-    try {
-      await navigator.clipboard.writeText(istem.value);
-      window.open('https://claude.ai/new', '_blank', 'noopener');
-      bul('istem-durumu').replaceChildren('İstem kopyalandı. Claude açılmadıysa ', baglanti('Claude’u açın', 'https://claude.ai/new'), '.');
-    } catch {
-      istem.focus();
-      istem.select();
-      bul('istem-durumu').replaceChildren('Panoya erişilemedi. Seçili istemi kopyalayıp ', baglanti('Claude’u açın', 'https://claude.ai/new'), '.');
-    }
+    await istemiAc(istem, bul('istem-durumu'));
   });
 
   function sonucuGoster(sonuc) {

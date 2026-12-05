@@ -15,7 +15,7 @@
   <header class="ust">
     <div class="cerceve ust-icerik">
       <a class="marka" href="./"><img src="./ikon.svg" width="32" height="32" alt=""><span>Kulüp sitesi</span></a>
-      <nav aria-label="Kontrol menüsü"><a href="#dosyalar">Veri dosyaları</a><a href="#icerik-araci">İçerik hazırla</a></nav>
+      <nav aria-label="Kontrol menüsü"><a href="#dosyalar">Veri dosyaları</a><a href="#icerik-araci">İçerik hazırla</a><a href="#duyuru-taslagi">Duyuru taslağı</a><a href="#gorev-panosu">Görev panosu</a></nav>
     </div>
   </header>
   <main id="icerik" class="cerceve kontrol">
@@ -30,8 +30,8 @@
     </section>
     <section class="bolum" id="icerik-araci" aria-labelledby="arac-basligi">
       <h2 id="arac-basligi">Claude ile içerik hazırla</h2>
-      <p id="gizlilik">Notlarınız ve yanıtınız bu tarayıcıda kalır. Claude’a yapıştırdığınız notlar Claude’a gönderilir. Kalıcı kayıt yalnızca aşağıdaki kutuyu işaretlediğinizde yapılır.</p>
-      <label class="onay"><input type="checkbox" id="hatirla" aria-describedby="gizlilik"> Notlarımı ve yanıtımı bu tarayıcıda sakla</label>
+      <p id="gizlilik">Notlarınız, yanıtınız ve görev panosu düzenlemeleriniz bu tarayıcıda kalır. Claude’a yapıştırdığınız notlar Claude’a gönderilir. Kalıcı kayıt yalnızca aşağıdaki kutuyu işaretlediğinizde yapılır.</p>
+      <label class="onay"><input type="checkbox" id="hatirla" aria-describedby="gizlilik"> Notlarımı, yanıtımı ve görev panomu bu tarayıcıda sakla</label>
       <button type="button" class="ikincil" id="verileri-sil">Verilerimi sil</button>
       <div id="gizlilik-durumu" role="status"></div>
       <label for="notlar">Etkinlik notları</label>
@@ -58,6 +58,59 @@
         <textarea id="cikti" rows="10" readonly></textarea>
         <button type="button" id="cikti-kopyala">JSON’u kopyala</button>
         <div id="kopya-durumu" role="status"></div>
+      </div>
+    </section>
+    <section class="bolum" id="duyuru-taslagi" aria-labelledby="taslak-basligi">
+      <h2 id="taslak-basligi">Duyuru taslağı</h2>
+      <label for="plan-etkinlik">Duyuru ve pano için etkinlik</label>
+      <select id="plan-etkinlik" disabled><option>Etkinlikler yükleniyor…</option></select>
+      <div id="taslak-alanlari" hidden>
+        <div class="taslaklar" id="kanallar"></div>
+        <div id="eposta-kopya-kutusu" hidden>
+          <label for="eposta-kopya">Kopyalanabilir e-posta</label>
+          <textarea id="eposta-kopya" rows="6" readonly></textarea>
+        </div>
+        <h3>Hatırlatma tarihleri</h3>
+        <ul id="hatirlatma-tarihleri"></ul>
+        <details>
+          <summary>Claude ile duyuruyu düzenle</summary>
+          <p>İstemi Claude’a yapıştırdığınızda etkinlik bilgileri Claude’a gönderilir.</p>
+          <button type="button" id="duyuru-claude-ac">Claude’da aç</button>
+          <div class="durum" id="duyuru-istem-durumu" role="status"></div>
+          <div id="duyuru-istem-kutusu" hidden>
+            <label for="duyuru-istem">Duyuru istemi</label>
+            <textarea id="duyuru-istem" rows="5" readonly></textarea>
+          </div>
+          <label for="duyuru-yanit">Claude’un duyuru yanıtı</label>
+          <textarea id="duyuru-yanit" rows="5" maxlength="100000"></textarea>
+          <button type="button" id="duyuru-dogrula">Doğrula ve taslaklara uygula</button>
+          <div class="durum" id="duyuru-yanit-durumu" role="status"></div>
+        </details>
+      </div>
+      <div class="durum" id="duyuru-kopya-durumu" role="status"></div>
+    </section>
+    <section class="bolum" id="gorev-panosu" aria-labelledby="pano-basligi">
+      <h2 id="pano-basligi">Görev panosu</h2>
+      <p id="pano-bos">Panoyu açmak için <a href="#plan-etkinlik">bir etkinlik seçin</a>.</p>
+      <div id="pano-alanlari" hidden>
+        <div class="eylemler"><p id="pano-etkinlik"></p><a href="#plan-etkinlik">Etkinliği değiştir</a></div>
+        <p id="pano-gizlilik">Telefon ve e-posta yazmayın. Sorumlu alanında takma ad veya rol kullanın.</p>
+        <div class="eylemler">
+          <button type="button" id="gorev-ekle">Görev ekle</button>
+          <button type="button" class="ikincil" id="gorev-oner">Önerilen görevleri ekle</button>
+        </div>
+        <p id="gorev-bos">Bu etkinlik için henüz görev yok.</p>
+        <div id="gorev-listesi"></div>
+        <div class="eylemler">
+          <button type="button" class="ikincil" id="gorev-takvim">Bu etkinliğin .ics dosyasını indir</button>
+          <button type="button" class="ikincil" id="gorev-whatsapp">WhatsApp özetini kopyala</button>
+          <button type="button" class="ikincil" id="gorev-json">Tüm panoyu JSON olarak indir</button>
+        </div>
+        <div class="durum" id="pano-durumu" role="status"></div>
+        <div id="gorev-ozeti-kutusu" hidden>
+          <label for="gorev-ozeti">WhatsApp özeti</label>
+          <textarea id="gorev-ozeti" rows="5" readonly></textarea>
+        </div>
       </div>
     </section>
   </main>

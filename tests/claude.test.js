@@ -89,3 +89,20 @@ test('Yazılı ve sayısal kaynak tarihleri kabul edilir, kaynakta bulunmayan ta
   assert.match(sonuc.hatalar[0], /^Claude yanıtı\[2\]\.tarih:/u);
   assert.match(sonuc.hatalar[1], /^Claude yanıtı\[3\]\.tarih:/u);
 });
+
+test('Kaynak alıntısı boşluk, tırnak, tire ve üç nokta farklarını tolere eder', () => {
+  const kaynak = '10 Aralık 2026\n“Salon A” — kısa bir ara — saat 16:00.';
+  for (const isaret of ['…', '...']) {
+    const kaynak_alinti = `10 Aralık 2026 "Salon A" - ${isaret} - saat 16:00.`;
+    const sonuc = claudeYanitiDogrula(JSON.stringify([{ ...etkinlik, kaynak_alinti }]), kaynak);
+    assert.equal(sonuc.veri.length, 1);
+  }
+});
+
+test('Eksik etiket dizisi ve uzun açıklama diğer geçerli alanlar korunarak normalleştirilir', () => {
+  const sonuc = claudeYanitiDogrula(JSON.stringify([{ ...etkinlik, etiketler: undefined, aciklama: 'a'.repeat(2100) }]), kaynak);
+  assert.equal(sonuc.atilan, 0);
+  assert.deepEqual(sonuc.veri[0].etiketler, []);
+  assert.equal(sonuc.veri[0].aciklama.length, 2000);
+  assert.match(sonuc.hatalar[0], /kısaltıldı/u);
+});

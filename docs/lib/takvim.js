@@ -11,6 +11,13 @@ export function istanbulBugun(an = new Date()) {
   return `${year.padStart(4, '0')}-${month}-${day}`;
 }
 
+export function tarihKaydir(tarih, gun) {
+  const an = new Date(tarih + 'T00:00:00Z');
+  an.setUTCDate(an.getUTCDate() + gun);
+  const sonuc = an.toISOString().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/u.test(sonuc) && !sonuc.startsWith('0000') ? sonuc : null;
+}
+
 export function etkinlikleriAyir(etkinlikler, bugun) {
   const sirali = [...etkinlikler].sort((a, b) =>
     a.tarih.localeCompare(b.tarih) || (a.saat ?? '').localeCompare(b.saat ?? ''));
@@ -61,7 +68,7 @@ export function icsSatirKatla(satir) {
   return sonuc;
 }
 
-export function takvimOlustur(etkinlikler, siteKimligi, simdi = new Date()) {
+export function takvimOlustur(etkinlikler, siteKimligi, simdi = new Date(), { alarm = false } = {}) {
   const satirlar = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//kulup-sitesi-sablonu//Etkinlik Takvimi//TR', 'CALSCALE:GREGORIAN'];
   for (const e of etkinlikler) {
     satirlar.push('BEGIN:VEVENT', `UID:${kacir(e.id + '@' + siteKimligi)}`, `DTSTAMP:${utcMetin(simdi)}`);
@@ -71,7 +78,9 @@ export function takvimOlustur(etkinlikler, siteKimligi, simdi = new Date()) {
     } else {
       satirlar.push(`DTSTART;VALUE=DATE:${e.tarih.replace(/-/gu, '')}`);
     }
-    satirlar.push(`SUMMARY:${kacir(e.baslik)}`, `LOCATION:${kacir(e.yer)}`, `DESCRIPTION:${kacir(e.aciklama)}`, 'END:VEVENT');
+    satirlar.push(`SUMMARY:${kacir(e.baslik)}`, `LOCATION:${kacir(e.yer)}`, `DESCRIPTION:${kacir(e.aciklama)}`);
+    if (alarm) satirlar.push('BEGIN:VALARM', 'TRIGGER:-PT15M', 'ACTION:DISPLAY', `DESCRIPTION:${kacir(e.baslik)}`, 'END:VALARM');
+    satirlar.push('END:VEVENT');
   }
   return [...satirlar, 'END:VCALENDAR'].map(icsSatirKatla).join('\r\n') + '\r\n';
 }

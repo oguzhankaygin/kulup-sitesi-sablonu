@@ -23,11 +23,20 @@ Kulübünüzü tanıtın, etkinlikleri takvime eklenebilir biçimde duyurun ve �
 2. **Claude'da aç.** Etkinlik notlarını girin. Hazır istem panoya kopyalanır ve Claude yeni sekmede açılır. Claude açılmazsa sayfadaki bağlantıyı kullanın. Pano izni yoksa seçilebilir istemi elle kopyalayın. Ücretsiz Claude hesabınızda istemi yapıştırıp gönderin.
 3. **Claude’un yanıtını yapıştır.** Yanıtı notlarla birlikte doğrulayın. Araç biçim ve uzunluk hatalarını listeler, kaynak alıntısı veya tarihi doğrulanamayan öğeleri sayar ve kabul edilen etkinlikleri kopyalanabilir JSON olarak verir. Dosyada mevcut etkinlikler varsa çıktının dış köşeli parantezlerini kullanmadan, yeni nesneleri dosyanın kapanış köşeli parantezinden önce ekleyin. Nesneleri virgülle ayırın. Dosya `[]` ise çıktının tamamıyla değiştirin. Kaydedip Pages yayını güncellenince veri kontrolünü tekrar açın.
 
+## Duyuru taslakları ve görev panosu
+
+1. **Veri kontrolü → Duyuru taslağı** bölümünden bir etkinlik seçin. Instagram ve WhatsApp metinlerini, e-posta konusunu ve gövdesini düzenleyip kopyalayın. Aynı bölümde etkinlikten 7 gün ve 1 gün önceki tarihleri ve etkinlik sabahını görebilirsiniz.
+2. İsteğe bağlı **Claude ile duyuruyu düzenle** bölümünden istemi kopyalayıp Claude’a gönderin. Yanıtı alana yapıştırıp doğrulayın. Kabul edilen alanlar düzenlenebilir taslaklara uygulanır. Tarih, saat veya yer kontrolünden geçmeyen alanlar sayılır ve mevcut metinleri korunur. Son metni paylaşmadan önce okuyun.
+3. **Görev panosu** seçili etkinliği gösterir. Önerilen görevleri ekleyin veya kendi görevlerinizi oluşturun. Başlığı, sorumlu rolünü veya takma adını, son tarihi ve durumu düzenleyin. Son tarihi geçen açık görevlerde “Gecikmiş görev” yazısı görünür.
+4. WhatsApp özetini kopyalayabilir, seçili etkinliğin görevlerini **.ics** olarak indirebilir veya tüm panoyu **gorevler.json** olarak aktarabilirsiniz. Takvim dosyasında her görev son gün İstanbul saatiyle 09.00’a eklenir ve 15 dakika önce alarm çalar. JSON’u isteğe bağlı olarak `docs/veri/gorevler.json` yolunda yayımlayın. Dosya, her öğesinde `id`, `etkinlik_id`, `baslik`, `sorumlu`, `son_tarih` (YYYY-AA-GG) ve `durum` (yapılacak, sürüyor, bitti) alanları olan bir dizidir. Görev kimlikleri etkinlik başına benzersiz olmalıdır.
+
+Tarayıcı otomatik mesaj göndermez. Görev hatırlatmalarını almak için ICS dosyasını alarm destekleyen bir takvim uygulamasına aktarın.
+
 ## Gizlilik
 
 Üye bilgilerini bu siteye veya depo dosyalarına yazmayın. Üye formu Google Forms veya Microsoft Forms gibi harici bir serviste barındırılır. KVKK aydınlatma metni kulübün sorumluluğundadır. Yönetim kurulunda yalnızca adının yayımlanmasına izin veren kişilere yer verin.
 
-Notlar ve yanıtlar tarayıcıda işlenir. **Notlarımı ve yanıtımı bu tarayıcıda sakla** kutusunu işaretlerseniz taslak tarayıcıda kalıcı olarak saklanır. **Verilerimi sil** düğmesi taslağı ve kayıtlı kopyasını kaldırır. Claude’a yapıştırıp gönderdiğiniz notları Claude işler. Etkinlik taslaklarını kişisel verilerden arındırın.
+Notlar ve yanıtlar tarayıcıda işlenir. **Notlarımı, yanıtımı ve görev panomu bu tarayıcıda sakla** kutusu, etkinlik notlarını, Claude etkinlik yanıtını ve yerel görev düzenlemelerini saklar. **Verilerimi sil** yerel kopyayı ve oturumdaki düzenlemeleri siler; yayımlanan görevler depodan okunabilir. Pano alanlarına telefon veya e-posta yerine takma ad ya da rol yazın. Claude’a yapıştırıp gönderdiğiniz notları Claude işler. Etkinlik taslaklarını kişisel verilerden arındırın.
 
 ## Yerel çalıştırma
 

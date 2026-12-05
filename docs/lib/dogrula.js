@@ -106,3 +106,38 @@ export function jsonOku(metin) {
     throw new Error(`Geçersiz JSON (satır ${satir}). Tırnakları, virgülleri ve parantezleri kontrol edin.`);
   }
 }
+
+export const gorevDurumlari = ['yapılacak', 'sürüyor', 'bitti'];
+
+export function gorevleriDogrula(girdi, etkinlikKimlikleri, yol = 'gorevler.json') {
+  if (!Array.isArray(girdi)) return { veri: [], hatalar: [`${yol}: Bir görev dizisi girin.`] };
+  const hatalar = [];
+  const kimlikler = new Set();
+  const etkinlikler = etkinlikKimlikleri && new Set(etkinlikKimlikleri);
+  const sema = {
+    id: kurallar.id,
+    etkinlik_id: kurallar.id,
+    baslik: metin(120),
+    sorumlu: metin(80),
+    son_tarih: kurallar.tarih,
+    durum: [deger => gorevDurumlari.includes(deger), 'yapılacak, sürüyor veya bitti durumunu kullanın.'],
+  };
+  const veri = girdi.flatMap((gorev, i) => {
+    const adres = `${yol}[${i}]`;
+    if (!nesne(gorev)) {
+      hatalar.push(`${adres}: Bir görev nesnesi girin.`);
+      return [];
+    }
+    const once = hatalar.length;
+    const satir = alanlariOku(gorev, sema, adres, hatalar);
+    if (satir.etkinlik_id && etkinlikler && !etkinlikler.has(satir.etkinlik_id)) {
+      hatalar.push(`${adres}.etkinlik_id: Yayımlanan bir etkinliğin kimliğini kullanın.`);
+    }
+    const kimlik = `${satir.etkinlik_id}/${satir.id}`;
+    if (kimlikler.has(kimlik)) hatalar.push(`${adres}.id: Kimlik etkinlik içinde benzersiz olmalı.`);
+    if (hatalar.length !== once) return [];
+    kimlikler.add(kimlik);
+    return [satir];
+  });
+  return { veri, hatalar };
+}

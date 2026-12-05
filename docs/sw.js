@@ -1,5 +1,5 @@
 const ONEK = 'kulup-sitesi-sablonu-';
-const ONBELLEK = ONEK + 'v2';
+const ONBELLEK = ONEK + 'v3';
 const DOSYALAR = [
   './',
   './index.html',
@@ -18,14 +18,16 @@ const DOSYALAR = [
   './lib/renk.js',
   './lib/takvim.js',
   './lib/claude.js',
+  './lib/duyuru-taslak.js',
+  './lib/gorevler.js',
 ];
-const ISTEGE_BAGLI_DOSYALAR = ['./ikon-192.png', './ikon-512.png', './.nojekyll'];
+const ISTEGE_BAGLI_DOSYALAR = ['./ikon-192.png', './ikon-512.png', './.nojekyll', './veri/gorevler.json'];
 
 self.addEventListener('install', olay => {
   olay.waitUntil((async () => {
     const onbellek = await caches.open(ONBELLEK);
     await onbellek.addAll(DOSYALAR.map(ad => new Request(new URL(ad, self.registration.scope), { cache: 'reload' })));
-    // PNG'ler henüz eklenmemiş olabilir, Pages işaretçisi de HTTP üzerinden sunulmayabilir.
+    // İsteğe bağlı dosyalardan biri eksikse site yine önbelleğe alınır.
     await Promise.allSettled(ISTEGE_BAGLI_DOSYALAR.map(ad =>
       onbellek.add(new Request(new URL(ad, self.registration.scope), { cache: 'reload' }))));
     await self.skipWaiting();

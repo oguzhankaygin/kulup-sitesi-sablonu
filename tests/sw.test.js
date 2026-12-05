@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 const docs = new URL('../docs/', import.meta.url);
 const kapsam = 'https://example.org/kulup/';
 const pngler = ['./ikon-192.png', './ikon-512.png'];
-const istegeBagliDosyalar = [...pngler, './.nojekyll'];
+const istegeBagliDosyalar = [...pngler, './.nojekyll', './veri/gorevler.json'];
 const betik = readFileSync(new URL('sw.js', docs), 'utf8');
 
 function calistir() {
@@ -22,7 +22,7 @@ function calistir() {
     async addAll(istekler) { zorunlu.push(...istekler.map(i => i.url)); },
     async add(istek) {
       istegeBagli.push(istek.url);
-      throw new Error('PNG henüz eklenmedi');
+      throw new Error('İsteğe bağlı dosya eksik');
     },
     async put(istek, yanit) { kayitlar.set(istek.url, yanit); },
     async match(istek, secenek) {
@@ -44,10 +44,10 @@ function calistir() {
     },
     caches: {
       async open(ad) {
-        assert.equal(ad, 'kulup-sitesi-sablonu-v2');
+        assert.equal(ad, 'kulup-sitesi-sablonu-v3');
         return depo;
       },
-      async keys() { return ['kulup-sitesi-sablonu-v0', 'kulup-sitesi-sablonu-v1', 'kulup-sitesi-sablonu-v2', 'baska-v0']; },
+      async keys() { return ['kulup-sitesi-sablonu-v0', 'kulup-sitesi-sablonu-v1', 'kulup-sitesi-sablonu-v2', 'kulup-sitesi-sablonu-v3', 'baska-v0']; },
       async delete(ad) { silinen.push(ad); },
     },
     async fetch(istek, secenek) {
@@ -73,7 +73,7 @@ function calistir() {
     cevrimdisi: () => { cevrimici = false; }, icerikDegistir: metin => { icerik = metin; } };
 }
 
-test('Service worker tüm site dosyalarını listeler ve isteğe bağlı PNG eksikliğini karşılar', async () => {
+test('Service worker tüm site dosyalarını listeler ve isteğe bağlı dosya eksikliğini karşılar', async () => {
   const sw = calistir();
   await sw.olay('install');
   const dosyalar = readdirSync(docs, { recursive: true, withFileTypes: true })
@@ -111,6 +111,6 @@ test('Service worker ağdan günceller, ağ hatasında sorgusuz önbelleğe dön
   assert.equal(await sw.olay('fetch', new Request('https://baska.example/')), undefined);
   assert.equal(await sw.olay('fetch', new Request(adres, { method: 'POST' })), undefined);
   await sw.olay('activate');
-  assert.deepEqual(sw.silinen, ['kulup-sitesi-sablonu-v0', 'kulup-sitesi-sablonu-v1']);
+  assert.deepEqual(sw.silinen, ['kulup-sitesi-sablonu-v0', 'kulup-sitesi-sablonu-v1', 'kulup-sitesi-sablonu-v2']);
   assert.equal(sw.devraldi(), true);
 });
