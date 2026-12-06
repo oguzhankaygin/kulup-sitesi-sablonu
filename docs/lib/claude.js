@@ -48,12 +48,15 @@ export function dengeliJson(metin, acilis, uygun) {
   if (son < 0) return undefined;
   const kapanislar = new Uint8Array(metin.length);
   let denenen = 0;
-  for (let bas = metin.indexOf(acilis); bas >= 0 && bas < son && denenen < 200; bas = metin.indexOf(acilis, bas + 1)) {
+  // Toplam taranan karakter bütçesi: "[[[[…]" gibi girdilerde 200 başlangıç × 100.000 karakter taranmasın.
+  let butce = 2_000_000;
+  for (let bas = metin.indexOf(acilis); bas >= 0 && bas < son && denenen < 200 && butce > 0; bas = metin.indexOf(acilis, bas + 1)) {
     denenen++;
     let derinlik = 0;
     let dizgi = false;
     let kacis = false;
-    for (let i = bas; i <= son; i++) {
+    let i = bas;
+    for (; i <= son; i++) {
       const karakter = metin[i];
       if (dizgi) {
         if (kacis) kacis = false;
@@ -72,6 +75,7 @@ export function dengeliJson(metin, acilis, uygun) {
         }
       }
     }
+    butce -= i - bas + 1;
   }
   return undefined;
 }

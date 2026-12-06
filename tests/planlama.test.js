@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { performance } from 'node:perf_hooks';
-import { claudeYanitiDogrula, kaynakTarihleri } from '../docs/lib/claude.js';
+import { claudeYanitiDogrula, dengeliJson, kaynakTarihleri } from '../docs/lib/claude.js';
 import { gorevleriDogrula, jsonOku } from '../docs/lib/dogrula.js';
 import { duyuruIstemi, duyuruTaslaklari, duyuruYanitiDogrula, hatirlatmaOnerileri } from '../docs/lib/duyuru-taslak.js';
 import { gorevGecikti, gorevleriOner, gorevOzeti, gorevTakvimi, kisiselVeriVar } from '../docs/lib/gorevler.js';
@@ -161,4 +161,15 @@ test('Geçerli JSON içindeki 100.000 karakterlik saldırgan metin 200 ms altın
   const baslangic = performance.now();
   assert.equal(duyuruYanitiDogrula(metin, etkinlik).atilan, 4);
   assert.ok(performance.now() - baslangic < 200);
+});
+
+test('JSON taraması: başta eşi olmayan çok sayıda parantez olsa da geçerli yanıt bulunur, "[[[…]" hızlı biter', () => {
+  const gecerli = '[{"id":"a","baslik":"x"}]';
+  const metin = 'Notlar: ' + 'bkz. [1 '.repeat(150) + 'Örnek [tarih gibi. ' + gecerli;
+  assert.ok(Array.isArray(dengeliJson(metin, '[', dizi => Array.isArray(dizi) && dizi.length === 1)));
+  const kotu = '['.repeat(99_999) + ']';
+  dengeliJson(kotu, '[', () => true);
+  const baslangic = performance.now();
+  dengeliJson(kotu, '[', () => true);
+  assert.ok(performance.now() - baslangic < 120);
 });
