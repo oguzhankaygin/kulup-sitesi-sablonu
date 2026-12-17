@@ -1,3 +1,4 @@
+import { jsonTeshis } from './json-teshis.js';
 import { guvenliUrl } from './guvenli.js';
 
 const nesne = deger => deger !== null && typeof deger === 'object' && !Array.isArray(deger);
@@ -100,6 +101,17 @@ export function jsonOku(metin) {
   try {
     return JSON.parse(metin);
   } catch (hata) {
+    if (metin.length <= 200_000) {
+      const { sorunlar, onarilmis } = jsonTeshis(metin);
+      if (sorunlar.length) {
+        const ilk = sorunlar[0];
+        const ek = sorunlar.length > 1 ? ` Toplam ${sorunlar.length} benzer sorun bulundu.` : '';
+        const hataNesnesi = new Error(`Geçersiz JSON (satır ${ilk.satir}, sütun ${ilk.sutun}): ${ilk.ipucu} Satır: ${ilk.alinti}${ek}`);
+        hataNesnesi.sorunlar = sorunlar;
+        hataNesnesi.onarilmis = onarilmis;
+        throw hataNesnesi;
+      }
+    }
     const konum = /position (\d+)/u.exec(hata.message);
     const satir = /line (\d+)/u.exec(hata.message)?.[1] ??
       (konum ? metin.slice(0, Number(konum[1])).split(/\r\n|\r|\n/u).length : metin.split(/\r\n|\r|\n/u).length);

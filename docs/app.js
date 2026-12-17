@@ -558,6 +558,17 @@ function kontroluBaslat() {
       const sonuc = etkinlikleriDogrula(girdi, kimlikler);
       sonucuGoster({ ...sonuc, atilan: Array.isArray(girdi) ? girdi.length - sonuc.veri.length : 0 });
     } catch (hata) {
+      if (hata.onarilmis) {
+        try {
+          const girdi = JSON.parse(hata.onarilmis);
+          const sonuc = etkinlikleriDogrula(girdi, kimlikler);
+          const turler = new Set(hata.sorunlar.map(s => s.tur));
+          const yapilan = [turler.has('egik-tirnak') && 'eğik tırnaklar düz tırnağa çevrildi', turler.has('son-virgul') && 'sondaki fazla virgüller silindi'].filter(Boolean).join(', ');
+          sonucuGoster({ ...sonuc, atilan: Array.isArray(girdi) ? girdi.length - sonuc.veri.length : 0,
+            hatalar: [`${hata.message} Otomatik onarım: ${yapilan}. Aşağıdaki JSON’u kopyalayıp dosyadaki metnin yerine yapıştırın.`, ...sonuc.hatalar] });
+          return;
+        } catch { /* onarım da geçersizse özgün hatayı göster */ }
+      }
       sonucuGoster({ veri: [], hatalar: [hata.message] });
     }
   });

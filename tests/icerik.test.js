@@ -56,7 +56,7 @@ test('Etkinlik şeması tarih, saat, sınır, bağlantı ve kimlik hatalarını 
 });
 
 test('JSON söz dizimi hatasında satır sayısı gösterilir', () => {
-  assert.throws(() => jsonOku('{\n  "ad": "Kulüp",\n}'), /satır 3/u);
+  assert.throws(() => jsonOku('{\n  "ad": "Kulüp",\n}'), /satır 2, sütun 16\): Son öğeden sonra virgül/u);
   assert.deepEqual(jsonOku('{"ad":"Kulüp"}'), { ad: 'Kulüp' });
 });
 

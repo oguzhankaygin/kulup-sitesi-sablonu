@@ -1,5 +1,5 @@
 const ONEK = 'kulup-sitesi-sablonu-';
-const ONBELLEK = ONEK + 'v3';
+const ONBELLEK = ONEK + 'v4';
 const DOSYALAR = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const DOSYALAR = [
   './veri/duyurular.md',
   './lib/guvenli.js',
   './lib/dogrula.js',
+  './lib/json-teshis.js',
   './lib/markdown.js',
   './lib/renk.js',
   './lib/takvim.js',
